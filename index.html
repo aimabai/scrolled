@@ -45,7 +45,7 @@ body.grid{overflow:auto;height:auto;background:#111}
   --mute:rgba(244,241,234,.62);--line:rgba(244,241,234,.16);--ink:#F4F1EA}
 .card.light{color:#0A0A10;--mute:rgba(10,10,16,.62);--line:rgba(10,10,16,.2);--ink:#0A0A10;
   background:radial-gradient(60% 42% at 18% 16%,var(--c1) 0,transparent 72%),radial-gradient(60% 44% at 92% 40%,var(--c3) 0,transparent 72%),radial-gradient(80% 50% at 35% 92%,var(--c2) 0,transparent 75%),#E9E4FF}
-.terrain{position:absolute;inset:0;z-index:0;will-change:transform}
+.terrain{position:absolute;inset:0;z-index:0}
 .terrain svg{position:absolute;inset:0;width:1080px;height:1920px;overflow:visible}
 .aura{position:absolute;border-radius:50%;z-index:0;pointer-events:none;opacity:.5;mix-blend-mode:screen}
 .grain{position:absolute;inset:0;pointer-events:none;z-index:6;opacity:.3;mix-blend-mode:soft-light;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='320' height='320'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
@@ -171,10 +171,10 @@ body.grid{overflow:auto;height:auto;background:#111}
 .play .aura{animation:drift 7s ease-in-out infinite alternate}
 .play .fl{animation:grow 1.2s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--d,0) * 90ms + 400ms)}
 .play .chart12 .b{animation:growy 1.1s cubic-bezier(.16,1,.3,1) both;animation-delay:calc(var(--d,0) * 50ms + 350ms)}
-@keyframes rise{from{opacity:0;translate:0 60px;filter:blur(8px)}to{opacity:1;translate:0 0;filter:blur(0)}}
+@keyframes rise{from{opacity:0;translate:0 60px}to{opacity:1;translate:0 0}}
 @keyframes pop{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
-@keyframes land{from{opacity:0;scale:1.12;filter:blur(14px)}to{opacity:1;scale:1;filter:blur(0)}}
+@keyframes land{from{opacity:0;scale:1.08}to{opacity:1;scale:1}}
 @keyframes breathe{to{scale:1.05;rotate:1.5deg}}
 @keyframes drift{to{translate:60px -80px;scale:1.15}}
 @keyframes grow{from{scale:0 1}to{scale:1 1}}
@@ -208,6 +208,14 @@ body.land{overflow:auto;height:auto;min-height:100%;background:#050507;color:#F4
 .how .golink{margin-top:18px;text-decoration:none}
 .how .warn{color:#FF8FB0;font-weight:700}
 .tips{margin-top:18px;display:grid;gap:10px}
+@media (pointer:coarse),(max-width:640px){#scaler .play .terrain{animation:land .9s ease both}#scaler .play .aura{animation:none}#scaler .aura{mix-blend-mode:normal;opacity:.3}#scaler .grain{mix-blend-mode:normal;opacity:.05}}
+#frame{-webkit-touch-callout:none}
+@media (prefers-reduced-motion:reduce){#scaler .play *{animation:none!important}}
+.calm #scaler .play *{animation:none!important}
+.imgview{position:fixed;inset:0;z-index:30;background:rgba(5,5,7,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px}
+.imgview img{max-width:100%;max-height:70vh;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.6);-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
+.imgview p{font:500 15px/1.45 Brico,system-ui,sans-serif;color:rgba(244,241,234,.86);text-align:center;max-width:340px}
+.inapp{margin:26px 0 -10px;padding:14px 16px;border-radius:16px;background:rgba(255,214,90,.12);border:1.5px solid rgba(255,214,90,.45);font-size:15px;line-height:1.5}
 .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin:34px 0 10px}
 .stats div{background:rgba(255,255,255,.05);border:1px solid rgba(244,241,234,.14);border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;gap:8px}
 .stats b{font-size:44px;font-weight:800;letter-spacing:-.03em;background:linear-gradient(100deg,#D9FF6B,#5CFFB0,#49E6FF);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -665,21 +673,33 @@ just yeah wanna gonna gotta lemme know think thing there here been were her his 
       if (!threads.has(key)) threads.set(key, {people: new Set(), title: '', files: []});
       threads.get(key).files.push(p);
     }
-    // first pass: who is "me"? (participant names only)
+    // first pass: who is "me"? Only the participant names are needed, so read them straight from the top of each
+    // file instead of parsing every chat (phones run out of memory holding ~100k parsed messages at once).
     const seenIn = new Ctr();
-    const loaded = new Map();
-    let ti = 0;
-    for (const [key, th] of threads) {
+    const dropText = p => { if (files instanceof Map) files.delete(p); else delete files[p]; };
+    const loadThread = th => {
       const msgs = [];
       for (const p of th.files) {
         const d = parse(text(p));
+        dropText(p);                                   // free the raw text as soon as it's parsed
         if (!isObj(d)) continue;
         for (const x of d.participants || []) if (isObj(x) && x.name) th.people.add(x.name);
         th.title = d.title || th.title;
         for (const m of d.messages || []) if (isObj(m) && typeof m.timestamp_ms === 'number') msgs.push(m);
       }
-      msgs.sort((a, b) => a.timestamp_ms - b.timestamp_ms);
-      loaded.set(key, msgs);
+      return msgs.sort((a, b) => a.timestamp_ms - b.timestamp_ms);
+    };
+    let ti = 0;
+    for (const [, th] of threads) {
+      for (const p of th.files) {
+        const t = text(p) || '', head = /"participants"\s*:\s*\[([\s\S]*?)\]/.exec(t.slice(0, 50000));
+        if (head) {
+          for (const n of head[1].matchAll(/"name"\s*:\s*"((?:[^"\\]|\\.)*)"/g)) { try { th.people.add(unmangle(JSON.parse('"' + n[1] + '"'))); } catch (e) { /* skip */ } }
+        } else {
+          const d = parse(t);
+          if (isObj(d)) for (const x of d.participants || []) if (isObj(x) && x.name) th.people.add(x.name);
+        }
+      }
       for (const n of th.people) seenIn.add(n);
       if (++ti % 20 === 0) progress('messages', ti / threads.size);
     }
@@ -701,8 +721,8 @@ just yeah wanna gonna gotta lemme know think thing there here been were her his 
     const addTo = (map, k, v) => { if (!map.has(k)) map.set(k, []); map.get(k).push(v); };
     const addSet = (map, k, v) => { if (!map.has(k)) map.set(k, new Set()); map.get(k).add(v); };
 
-    for (const [key, th] of threads) {
-      const msgs = loaded.get(key);
+    for (const [, th] of threads) {
+      const msgs = loadThread(th);
       const others = [...th.people].filter(p => p !== me).sort();
       const group = th.people.size > 2;
       const name = group ? th.title : (others[0] || th.title);
@@ -773,7 +793,6 @@ just yeah wanna gonna gotta lemme know think thing there here been were her his 
           if (reactions.some(r => r.actor === me && LAUGH.some(e => (r.reaction || '').includes(e)))) laughedAt.add(sender);
         }
       }
-      loaded.delete(key);
     }
     progress('crunching');
 
@@ -1109,18 +1128,20 @@ just yeah wanna gonna gotta lemme know think thing there here been were her his 
 
   /* -------------------------------------------------------------- cards */
   function cardList(S) {
+    // a stat only gets a card if it exists and, when it's a ranking, actually has someone in it
+    const ok = k => !!S[k] && !(Array.isArray(S[k].top) && !S[k].top.length);
     const c = ['cover', 'ch_reels'];
     for (const [k, card] of [['watch', 'watched'], ['views', 'daily'], ['binge', 'binge'], ['clock', 'clock'], ['fyp', 'fyp'], ['themes', 'themes'], ['memes', 'memes'], ['eras', 'eras'], ['langs', 'langs']])
       if (S[k] && !(k === 'binge' && S.binge.minutes < 15)) c.push(card);
     if (S.watch && S.watch.top.length >= 3) c.push('creators');
     for (const [k, card] of [['pr', 'pr'], ['around', 'around'], ['sent', 'dealer'], ['received', 'supplier'], ['funniest', 'funniest'], ['mutual', 'mutual'],
-      ['streak', 'streak'], ['dump', 'dump'], ['hits', 'hits'], ['seen', 'seen'], ['group', 'group'], ['ratio', 'ratio'], ['saved', 'saved']]) if (S[k]) c.push(card);
-    if (S.sent) c.push('bigday');
+      ['streak', 'streak'], ['dump', 'dump'], ['hits', 'hits'], ['seen', 'seen'], ['group', 'group'], ['ratio', 'ratio'], ['saved', 'saved']]) if (ok(k)) c.push(card);
+    if (S.sent && S.sent.top_day) c.push('bigday');
     c.push('ch_people');
-    if (S.chat) { c.push('chats'); if (S.chat.fastest.length >= 3) c.push('fastest'); }
+    if (ok('chat') && S.chat.top.length) { c.push('chats'); if (S.chat.fastest.length >= 3) c.push('fastest'); }
     for (const [k, card] of [['double', 'double'], ['starter', 'starter'], ['late', 'late'], ['laughs', 'laughs'], ['swears', 'swears'], ['loud', 'loud'],
       ['words', 'words'], ['nick', 'nick'], ['emoji', 'emoji'], ['media', 'media'], ['likes', 'crush'], ['stories', 'stories'], ['fans', 'fans'],
-      ['mystories', 'mystories'], ['search', 'search'], ['comments', 'comments'], ['small', 'small'], ['adguess', 'adguess'], ['follows', 'follows']]) if (S[k]) c.push(card);
+      ['mystories', 'mystories'], ['search', 'search'], ['comments', 'comments'], ['small', 'small'], ['adguess', 'adguess'], ['follows', 'follows']]) if (ok(k)) c.push(card);
     c.push('ch_year');
     for (const [k, card] of [['months', 'months'], ['night', 'night'], ['posted', 'posted']]) if (S[k]) c.push(card);
     c.push('persona', 'summary');
@@ -1171,7 +1192,7 @@ const ramp = (s, t) => t < .5 ? mix(s[0], s[1], t * 2) : mix(s[1], s[2], (t - .5
 /* ------------------------------------------------ topographic terrain */
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function hashStr(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
-function terrain(seed, o, spec, light) {
+function terrain(seed, o, spec, light, lite) {
   const r = rng(seed), step = 12, nx = 91, ny = 161, F = new Float32Array(nx * ny);
   const fx = o.x == null ? .72 : o.x, fy = o.y == null ? .78 : o.y, sp = o.s || 1;
   const B = [];
@@ -1214,7 +1235,7 @@ function terrain(seed, o, spec, light) {
     const col = light ? '#0A0A10' : ramp(spec, t);
     const op = light ? (.14 + .32 * t) : (.28 + .7 * t);
     paths += `<path d="${d}" style="stroke:${col};opacity:${op.toFixed(2)}"/>`;
-    if (!light && t > .45) glow += `<path d="${d}" style="stroke:${col}"/>`;
+    if (!light && !lite && t > .45) glow += `<path d="${d}" style="stroke:${col}"/>`;
   }
   const sw = light ? 2.2 : 2.6;
   return `<svg viewBox="0 0 1080 1920">${glow ? `<g style="fill:none;stroke-width:9;stroke-linecap:round;filter:blur(9px);opacity:.55">${glow}</g>` : ''}<g style="fill:none;stroke-width:${sw};stroke-linecap:round">${paths}</g></svg>`;
@@ -1772,14 +1793,16 @@ C.summary = () => {
 /* ---------------------------------------------------------------- render */
 let built = [], KICK = {};
 const YY = () => String(W.year).slice(2);
+const LITE = typeof matchMedia === 'function' && (matchMedia('(pointer:coarse)').matches || innerWidth <= 640);   // phones: lighter on-screen cards
+const IN_APP = typeof navigator !== 'undefined' && /Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|Snapchat|Line\//i.test(navigator.userAgent || '');
 
 function prepare(data) {
   W = data;
   user = W.user ? at(W.user) : '';
-  built = W.cards.filter(id => C[id]).map((id, i) => {
-    const spec = C[id]();
-    return {id, i, spec: SPECTRA[i % SPECTRA.length], light: !!spec.light, t: spec.t || {}, dur: spec.dur || 7000, html: spec.html};
-  });
+  built = W.cards.filter(id => C[id]).map(id => {   // a card that trips over unusual data is skipped, not fatal
+    try { return {id, spec: C[id]()}; } catch (e) { console.warn('skipped card', id, e); return null; }
+  }).filter(Boolean).map(({id, spec}, i) =>
+    ({id, i, spec: SPECTRA[i % SPECTRA.length], light: !!spec.light, t: spec.t || {}, dur: spec.dur || 7000, html: spec.html}));
   KICK = {cover: `Scrolled · ${W.year}`, watched: 'Feed · likes', daily: 'Feed · scrolled', binge: 'Feed · doomscroll', clock: 'Feed · when',
     fyp: 'Feed · your FYP', themes: 'Feed · topics', memes: 'Feed · memes',eras: 'Feed · eras', langs: 'Feed · languages', creators: 'Feed · creators', pr: 'Reels · forwarded', around: 'Reels · viral',
     dealer: 'Reels · sent', supplier: 'Reels · received', funniest: 'Reels · laughs', mutual: 'Reels · trades', streak: 'Reels · streak', dump: 'Reels · dump',
@@ -1791,7 +1814,7 @@ function prepare(data) {
     follows: 'People · follows', months: 'Year · months', night: 'Year · nights', posted: 'Year · posted', persona: 'Year · you', summary: 'Year · recap'};
 }
 
-function cardHTML(i) {
+function cardHTML(i, lite) {
   const b = built[i], s = b.spec, k = KICK[b.id], seed = hashStr(b.id + W.year + (W.user || ''));
   const t = b.t, ax = (t.x == null ? .72 : t.x) * 1080, ay = (t.y == null ? .78 : t.y) * 1920;
   const auras = b.light ? '' : `<div class="aura" style="left:${ax - 520}px;top:${ay - 520}px;width:1040px;height:1040px;background:radial-gradient(circle,${s[1]}55 0,transparent 62%)"></div>
@@ -1799,7 +1822,7 @@ function cardHTML(i) {
   const html = b.html.replace(/<stop offset="0" stop-color="#"\/>/g, `<stop offset="0" stop-color="${s[0]}"/><stop offset=".5" stop-color="${s[1]}"/><stop offset="1" stop-color="${s[2]}"/>`);
   return `<section class="card th-contour c-${b.id}${b.light ? ' light' : ''}" style="--c1:${s[0]};--c2:${s[1]};--c3:${s[2]}">
     ${auras}
-    <div class="terrain">${terrain(seed, t, s, b.light)}</div>
+    <div class="terrain">${terrain(seed, t, s, b.light, lite)}</div>
     ${html}
     ${k ? `<div class="k in" style="--d:0"><i></i>${esc(k)}</div>` : ''}
     <div class="foot"><span>${user ? esc(user) : 'Scrolled ’' + YY()}</span><span>Scrolled ’${YY()} · ${pad(i + 1)}/${pad(built.length)}</span></div>
@@ -1818,6 +1841,7 @@ function fitAll(root) {
 }
 
 function countUp(root) {
+  if (calm || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;   // keep the final numbers
   root.querySelectorAll('[data-n]').forEach(el => {
     const target = +el.dataset.n, t0 = performance.now() + 300, D = 1400;
     const step = now => {
@@ -1874,7 +1898,9 @@ async function paintLayer(ctx, layer, x, y, w, h) {
     const im = await loadImg(m[1]), t = document.createElement('canvas');
     t.width = im.naturalWidth || im.width || 320; t.height = im.naturalHeight || im.height || 320;
     t.getContext('2d').drawImage(im, 0, 0, t.width, t.height);
-    ctx.fillStyle = ctx.createPattern(t, 'repeat'); ctx.save(); ctx.translate(x, y); ctx.fillRect(0, 0, w, h); ctx.restore(); return;
+    ctx.fillStyle = ctx.createPattern(t, 'repeat'); ctx.save(); ctx.translate(x, y); ctx.fillRect(0, 0, w, h); ctx.restore();
+    t.width = t.height = 0;                       // phones free canvas memory only when asked to
+    return;
   }
   m = layer.match(/^(linear|radial)-gradient\((.*)\)$/s);
   if (!m) return;
@@ -2012,6 +2038,7 @@ async function paintEl(ctx, el, base) {
     o.globalCompositeOperation = 'source-in';
     for (const layer of splitTop(cs.backgroundImage).reverse()) await paintLayer(o, layer, pad, pad, w, h);
     ctx.drawImage(off, x - pad, y - pad);
+    off.width = off.height = 0;
   } else {
     for (const ch of el.childNodes) {
       if (ch.nodeType === 3) { if (ch.nodeValue.trim()) drawText(ctx, ch, cs, base, cs.color, cs.textOverflow === 'ellipsis' ? r : null); }
@@ -2035,7 +2062,9 @@ async function cardPNG(i) {
     c.width = 1080; c.height = 1920;
     const ctx = c.getContext('2d');
     await paintEl(ctx, root, base);
-    return await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/png'));
+    const blob = await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/png'));
+    c.width = c.height = 0;
+    return blob;
   } finally { holder.remove(); }
 }
 
@@ -2103,7 +2132,7 @@ async function zipEntries(file) {
       }
       q += 4 + len;
     }
-    out.push({name, method, comp, off});
+    out.push({name, method, comp, off, usize});
     p += 46 + nl + xl + cl;
   }
   return out;
@@ -2119,13 +2148,14 @@ async function zipText(file, en) {
 }
 async function readExport(list, onStep) {
   const files = new Map(), wants = p => ANALYZER_WANTS.some(rx => rx.test(p));
-  let sawHtml = false, sawAny = false;
+  let sawHtml = false, sawAny = false, size = 0;
   const zips = list.filter(f => /\.zip$/i.test(f.name)), loose = list.filter(f => !/\.zip$/i.test(f.name));
   for (const z of zips) {
     const entries = await zipEntries(z);
     sawAny = sawAny || entries.length > 0;
     sawHtml = sawHtml || entries.some(e => /\.html$/i.test(e.name));
     const sel = entries.filter(e => wants(e.name));
+    size += sel.reduce((n, e) => n + (e.usize || 0), 0);
     for (let i = 0; i < sel.length; i++) {
       files.set(sel[i].name, await zipText(z, sel[i]));
       if (i % 5 === 0) onStep(`Reading ${z.name.length > 28 ? 'your export' : z.name}… ${i + 1} / ${sel.length} files`, (i + 1) / sel.length);
@@ -2137,7 +2167,7 @@ async function readExport(list, onStep) {
     files.set(sel[i].webkitRelativePath || sel[i].name, await sel[i].text());
     if (i % 5 === 0) onStep(`Reading your files… ${i + 1} / ${sel.length}`, (i + 1) / sel.length);
   }
-  return {files, sawHtml, sawAny};
+  return {files, sawHtml, sawAny, size};
 }
 
 /* --------------------------------------------------------------- the app */
@@ -2170,17 +2200,27 @@ async function statsPage() {
 }
 const $ = s => document.querySelector(s);
 
+const stage = {
+  set(v) { try { sessionStorage.setItem('scrolled-stage', v); } catch (e) { /* private mode */ } },
+  get() { try { return sessionStorage.getItem('scrolled-stage'); } catch (e) { return null; } },
+  clear() { try { sessionStorage.removeItem('scrolled-stage'); } catch (e) { /* private mode */ } },
+};
+let calm = false;
+try { calm = sessionStorage.getItem('scrolled-calm') === '1'; } catch (e) { /* private mode */ }
+addEventListener('pagehide', () => stage.clear());
+
 function landing() {
   count('visits'); count('visitors', true);
   document.body.className = 'land';
   const spec = SPECTRA[1];
-  const bg = terrain(hashStr('landing'), {x: .62, y: .55, s: 1.5}, spec, false).replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ');
+  const bg = terrain(hashStr('landing'), {x: .62, y: .55, s: 1.5}, spec, false, LITE).replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ');
   document.body.innerHTML = `
   <div class="lbg" style="--c1:${spec[0]};--c2:${spec[1]};--c3:${spec[2]}">${bg}<div class="lglow"></div></div>
   <main class="lmain" style="--c1:#D9FF6B;--c2:#5CFFB0;--c3:#49E6FF">
     <div class="brand"><i></i>Scrolled</div>
     <h1>Your year on Instagram,<br><span class="grad">scrolled.</span></h1>
     <p class="lead">40-something story cards about your reels, your FYP, your people and your 3 a.m. habits, made from your own Instagram data. It all happens right here in your browser. <b>Nothing gets uploaded.</b></p>
+    ${IN_APP ? `<div class="inapp">📱 You’re in an app’s built-in browser, which has little memory for big exports. For the smoothest run, tap <b>⋯</b> and choose <b>Open in browser</b> (Safari or Chrome).</div>` : ''}
     <label class="drop" id="drop" tabindex="0">
       <input type="file" id="file" accept=".zip,application/zip,application/x-zip-compressed" multiple hidden>
       <b>Drop your Instagram export (.zip) here</b>
@@ -2201,7 +2241,7 @@ function landing() {
         <li>Download the .zip and drop it here.</li>
       </ol>
       <div class="tips">
-        <p>📱 <b>No computer needed.</b> On your phone, save the .zip to Files when it’s ready, open this page and tap the box above to pick it.</p>
+        <p>📱 <b>No computer needed.</b> On your phone, save the .zip to Files when it’s ready (don’t unzip it), open this page and tap the box above to pick the .zip.</p>
         <p>⏱ <b>In a hurry?</b> Choose <b>Last 3 months</b> instead of a year: a smaller file that’s usually ready sooner. You’ll get fewer yearly stats.</p>
       </div>
     </details>
@@ -2210,19 +2250,28 @@ function landing() {
   <div class="busy" id="busy" hidden><div class="bbox"><div class="spin"></div><p id="bmsg">Reading…</p><div class="bbar"><i id="bfill"></i></div></div></div>`;
 
   const showErr = m => { const e = $('#err'); e.innerHTML = m; e.hidden = false; };
+  const crashed = stage.get();
+  if (crashed) {                                   // the page died mid-way last time (phones kill tabs that use too much memory)
+    stage.clear(); calm = true;
+    try { sessionStorage.setItem('scrolled-calm', '1'); } catch (e) { /* private mode */ }
+    showErr(`It looks like your browser closed the page last time, probably because it ran low on memory${crashed === 'viewing' ? '' : ' while reading your export'}. We’ve switched to a lighter, animation-free mode. If it happens again: open this page in Safari or Chrome (not inside Instagram), close other tabs, or request an export with a shorter date range like <b>Last 3 months</b>.`);
+  }
   const busy = (msg, frac) => { $('#busy').hidden = false; $('#bmsg').textContent = msg; $('#bfill').style.width = Math.round((frac || 0) * 100) + '%'; };
   async function go(list) {
     if (!list.length) return;
     $('#err').hidden = true;
     try {
       busy('Opening your export…', 0);
-      const {files, sawHtml, sawAny} = await readExport(list, busy);
+      stage.set('reading');
+      const {files, sawHtml, sawAny, size} = await readExport(list, busy);
       if (!files.size) {
+        stage.clear();
         $('#busy').hidden = true;
         return showErr(sawHtml ? 'This export is in <b>HTML</b> format. Request a new one and set <b>Format: JSON</b>.'
           : sawAny ? 'That zip doesn’t look like an Instagram data export.' : 'Couldn’t find any Instagram data in that.');
       }
-      busy('Crunching your year…', 1);
+      busy(LITE && size > 350e6 ? `Crunching your year… (that’s a big export, ${Math.round(size / 1e6)} MB, so this can take a minute on a phone)` : 'Crunching your year…', 1);
+      stage.set('crunching');
       await sleep(60);
       const S = analyzeExport(files, {});
       files.clear();
@@ -2231,6 +2280,7 @@ function landing() {
       prepare(S);
       viewer();
     } catch (e) {
+      stage.clear();
       $('#busy').hidden = true;
       const m = String(e && e.message);
       showErr(m === 'notzip' ? 'That file isn’t a readable .zip. Try unzipping it and picking the folder instead.'
@@ -2239,6 +2289,7 @@ function landing() {
       console.error(e);
     }
   }
+  if (matchMedia('(pointer:coarse)').matches) $('#dir').closest('label').hidden = true;   // phones can't pick folders
   $('#file').onchange = e => go([...e.target.files]);
   $('#dir').onchange = e => go([...e.target.files]);
   const drop = $('#drop');
@@ -2250,9 +2301,11 @@ function landing() {
   if (!window.DEMO) $('#demo').hidden = true;
 }
 
-let cur = 0;
+let cur = 0, viewGen = 0;
 function viewer() {
-  document.body.className = 'view';
+  const gen = ++viewGen;
+  if (!window.W) stage.set('viewing');
+  document.body.className = 'view' + (calm ? ' calm' : '');
   document.body.innerHTML = `<div id="bg"><i></i><i></i></div><div id="app"><div id="frame"><div id="scaler"></div><div id="bars">${built.map(() => '<div class="bar"><i></i></div>').join('')}</div>
     <div class="fabs"><button id="fsave" title="Save this card" aria-label="Save this card">⤓</button><button id="fclose" title="Start over" aria-label="Start over">✕</button></div></div>
     <div id="hint"><button id="prev">← Back</button><button id="pp">Pause</button><button id="next">Next →</button><button id="save" class="hi">Save image</button><button id="all">Download all (.zip)</button><button id="new">New file</button></div>
@@ -2270,7 +2323,7 @@ function viewer() {
   }
   function go(i) {
     cur = Math.max(0, Math.min(built.length - 1, i)); t = 0;
-    scaler.innerHTML = cardHTML(cur);
+    scaler.innerHTML = cardHTML(cur, LITE);
     const el = scaler.firstElementChild;
     fitAll(el);
     void el.offsetWidth;
@@ -2281,8 +2334,9 @@ function viewer() {
     pbars.forEach((b, j) => b.style.width = j < cur ? '100%' : '0%');
     if (!window.W) history.replaceState(null, '', '#card=' + cur);
   }
-  const paused = () => held || manual || busyNow || document.hidden;
+  const paused = () => held || manual || busyNow || sheet || document.hidden;
   function tick(now) {
+    if (gen !== viewGen || !document.body.classList.contains('view')) return;   // a newer viewer took over, or we left
     const dt = now - last; last = now;
     if (!paused()) { t += dt; if (t >= built[cur].dur) { if (cur < built.length - 1) go(cur + 1); else t = built[cur].dur; } }
     pbars[cur].style.width = Math.min(100, t / built[cur].dur * 100) + '%';
@@ -2296,16 +2350,30 @@ function viewer() {
     try {
       const blob = await cardPNG(cur), name = `scrolled-${pad(cur + 1)}-${built[cur].id}.png`;
       count('saves');
-      const file = new File([blob], name, {type: 'image/png'});
-      if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({files: [file]})) {
-        $('#toast').hidden = true;
-        await navigator.share({files: [file]});
-      } else { download(blob, name); toast('Saved ✓'); }
+      $('#toast').hidden = true;
+      if (matchMedia('(pointer:coarse)').matches) showImage(blob, name);   // phones: show it, share or press-and-hold
+      else { download(blob, name); toast('Saved ✓'); }
     } catch (e) {
-      if (e && e.name === 'AbortError') $('#toast').hidden = true;
-      else toast('This browser won’t let us save images. Pause the card (space, or hold it) and take a screenshot instead.', 6000);
+      toast('This browser won’t let us save images. Pause the card (hold it) and take a screenshot instead.', 6000);
     }
     busyNow = false;
+  }
+  // Phones only allow the share sheet straight from a tap, and making the image takes a moment, so show the
+  // finished image with its own Share button (a fresh tap) and the press-and-hold "Save to Photos" option.
+  let sheet = false;
+  function showImage(blob, name) {
+    const url = URL.createObjectURL(blob), file = new File([blob], name, {type: 'image/png'});
+    const canShare = !!(navigator.canShare && navigator.canShare({files: [file]}));
+    const ov = document.createElement('div');
+    ov.className = 'imgview';
+    ov.innerHTML = `<img src="${url}" alt="Your card">
+      <p>${canShare ? 'Tap <b>Share</b> to add it to your story or save it, or press and hold the image.' : 'Press and hold the image, then tap <b>Save to Photos</b>.'}</p>
+      <div class="lrow">${canShare ? '<button class="btn g" id="ivshare">Share</button>' : ''}<button class="btn" id="ivclose">Close</button></div>`;
+    document.body.appendChild(ov);
+    sheet = true;
+    const close = () => { ov.remove(); URL.revokeObjectURL(url); sheet = false; };
+    ov.querySelector('#ivclose').onclick = close;
+    if (canShare) ov.querySelector('#ivshare').onclick = async () => { try { await navigator.share({files: [file]}); } catch (e) { /* cancelled */ } };
   }
   async function saveAll() {
     if (busyNow) return;
@@ -2329,7 +2397,7 @@ function viewer() {
     if (performance.now() - downAt < 260) { const r = frame.getBoundingClientRect(); go(e.clientX - r.left < r.width / 3 ? cur - 1 : cur + 1); }
   });
   frame.addEventListener('pointerleave', () => { held = false; });
-  const restart = () => { if (window.W) location.reload(); else { history.replaceState(null, '', location.pathname); landing(); } };
+  const restart = () => { stage.clear(); if (window.W) location.reload(); else { history.replaceState(null, '', location.pathname); landing(); } };
   $('#prev').onclick = () => go(cur - 1);
   $('#next').onclick = () => go(cur + 1);
   $('#save').onclick = save; $('#fsave').onclick = save;
