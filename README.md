@@ -2,7 +2,7 @@
 
 **Your year on Instagram, as 40-something story cards.** Your FYP, your reels, your people, your 3 a.m. habits, made from your own Instagram data export.
 
-**Everything runs in your browser.** The page reads your export on your device. There is no server, no upload, no account and no tracking. Your messages never leave your phone or laptop.
+**Everything runs in your browser.** The page reads your export on your device. There is no server, no upload, no account and no cookies. Your messages never leave your phone or laptop.
 
 ## How to use it
 
@@ -24,6 +24,7 @@ Instagram exports only your recent viewing history (usually about a month), so t
 
 ## Notes
 
+- **Usage counter:** the live site adds +1 to a few anonymous totals (visits, recaps made, demos opened, images saved) on the free [Abacus](https://github.com/JasonLovesDoggo/abacus) counter. Nothing about you or your data is sent. Totals are at `#stats`.
 - Not affiliated with, endorsed by or connected to Instagram or Meta.
 - Works best in a recent Chrome, Edge, Firefox or Safari. If your browser can't save images, pause a card (tap and hold) and take a screenshot.
 - Fonts: Bricolage Grotesque, Instrument Serif and Space Mono, used under the SIL Open Font License (see `licenses/`).

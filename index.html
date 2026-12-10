@@ -208,6 +208,10 @@ body.land{overflow:auto;height:auto;min-height:100%;background:#050507;color:#F4
 .how .golink{margin-top:18px;text-decoration:none}
 .how .warn{color:#FF8FB0;font-weight:700}
 .tips{margin-top:18px;display:grid;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin:34px 0 10px}
+.stats div{background:rgba(255,255,255,.05);border:1px solid rgba(244,241,234,.14);border-radius:20px;padding:20px 22px;display:flex;flex-direction:column;gap:8px}
+.stats b{font-size:44px;font-weight:800;letter-spacing:-.03em;background:linear-gradient(100deg,#D9FF6B,#5CFFB0,#49E6FF);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stats span{font:700 12px/1.3 Mono,monospace;letter-spacing:.1em;text-transform:uppercase;color:rgba(244,241,234,.6)}
 .tips p{font-size:15px;line-height:1.5;color:rgba(244,241,234,.78);background:rgba(255,255,255,.05);border:1px solid rgba(244,241,234,.12);border-radius:14px;padding:12px 14px}
 .fine{margin-top:30px;font-size:14px;line-height:1.6;color:rgba(244,241,234,.56)}
 .busy{position:fixed;inset:0;z-index:10;background:rgba(5,5,7,.84);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center}
@@ -229,7 +233,7 @@ body.land{overflow:auto;height:auto;min-height:100%;background:#050507;color:#F4
 </head>
 <body>
 <script>window.W = null;</script>
-<script>window.DEMO = {"user": "your.username", "name": "You", "year": 2026, "mystories": {"n": 57, "reach": 163, "best": 257, "best_date": "Mar 25", "back": 366, "exit": 1988, "visits": 118}, "through": "Dec 10", "days": 344, "watch": {"mode": "liked", "count": 1971, "per_day": 6, "hours": 11, "every_min": 160, "top": [["mira.sol", 736], ["leo.hart", 323], ["catsofthecloud", 233], ["tinykitchen.co", 222], ["dana.okf", 207]]}, "views": {"count": 7577, "span_days": 31, "from": "Nov 9", "to": "Dec 9", "per_day": 244, "minutes": 49, "top": [["tinykitchen.co", 1560], ["catsofthecloud", 1272], ["memes.unfiltered", 1099], ["slowtravelguy", 922], ["gymtok.daily", 703]], "ratio": 21.1, "est": 70000, "est_low": 51000, "est_high": 91000, "basis": "likes", "est_per_day": 203, "est_minutes": 41}, "binge": {"minutes": 99, "date": "Nov 21", "weekday": "Saturday", "start": "23:35", "end": "01:13", "reels": 231}, "clock": {"hours": [203, 166, 108, 27, 24, 35, 32, 67, 125, 88, 111, 144, 162, 150, 125, 127, 197, 192, 275, 328, 335, 355, 387, 331], "peak": 22, "night_pct": 13, "source": "activity"}, "fyp": {"basis": "liked", "n": 608, "of": 1971, "top": [["Animals", 38, "animals"], ["Food", 37, "food"], ["Memes & brainrot", 25, "memes"]], "now": [["Memes & brainrot", 25, "memes"], ["Animals", 21, "animals"], ["Food", 21, "food"]]}, "eras": [{"range": "Jan–Jun", "cat": "animals", "label": "Animals", "pct": 43, "q_end": 1}, {"range": "Jul–Sep", "cat": "memes", "label": "Memes & brainrot", "pct": 29, "q_end": 2}, {"range": "Oct–Dec", "cat": "food", "label": "Food", "pct": 40, "q_end": 3}], "sent": {"total": 2123, "per_day": 6.2, "top": [["Mira Sol", 1193], ["Leo Hart", 405], ["Dana Okafor", 201], ["Sami Rivera", 118], ["Kai Tanaka", 42]], "days_active": 328, "top_day": {"date": "Aug 15", "weekday": "Saturday", "month": "Aug", "day": 15, "count": 57}}, "hits": {"pct": 99, "reacted_pct": 54, "laughs": 763, "best": ["Mira Sol", 459]}, "seen": {"count": 16, "pct": 1, "top": [["Dana Okafor", 4], ["Leo Hart", 4], ["Kai Tanaka", 2], ["Noor Haddad", 2], ["Sami Rivera", 1]]}, "pr": {"top": [["tinykitchen.co", 416], ["catsofthecloud", 347], ["memes.unfiltered", 335], ["slowtravelguy", 231], ["gymtok.daily", 219]]}, "group": {"name": "Brunch Club 🥞", "count": 140, "pct": 7}, "received": {"total": 2093, "top": [["Mira Sol", 758], ["Leo Hart", 537], ["Sami Rivera", 298], ["Dana Okafor", 252], ["Kai Tanaka", 159]]}, "funniest": {"top": [["Mira Sol", 213], ["Leo Hart", 114], ["Dana Okafor", 73], ["Sami Rivera", 69], ["Kai Tanaka", 36]], "total": 531}, "mutual": {"name": "Kai Tanaka", "sent": 42, "received": 159}, "streak": {"name": "Mira Sol", "days": 10, "from": "Oct 2", "to": "Oct 11"}, "saved": {"total": 218, "reels": 144}, "likes": {"total": 3309, "basis": "posts", "pool": 1338, "top": [["mira.sol", 522], ["leo.hart", 217], ["tinykitchen.co", 158], ["catsofthecloud", 135], ["dana.okf", 129]]}, "chat": {"top": [["Mira Sol", 10313, 5019, 5294], ["Leo Hart", 4490, 2075, 2415], ["Dana Okafor", 3135, 1557, 1578], ["Sami Rivera", 1792, 777, 1015], ["Noor Haddad", 1125, 557, 568]], "sent": 11863, "fastest": [["Mira Sol", 38.8], ["Leo Hart", 78.6], ["Dana Okafor", 98.1], ["Sami Rivera", 136.6], ["Kai Tanaka", 165.6]], "slowest": ["Noor Haddad", 190], "my_reply": 86.6}, "double": {"count": 16, "name": "Dana Okafor", "date": "May 23"}, "starter": {"pct": 49, "name": "Mira Sol", "name_pct": 48, "count": 1424}, "late": {"top": [["Mira Sol", 677], ["Leo Hart", 270], ["Brunch Club 🥞", 217], ["Dana Okafor", 196], ["Sami Rivera", 109]], "total": 1606}, "stories": {"total": 355, "top": [["mira.sol", 143], ["leo.hart", 116], ["dana.okf", 39], ["kai.tnk", 36], ["noor.h", 21]]}, "fans": {"total": 242, "people": 6, "top": [["Mira Sol", 82], ["Leo Hart", 61], ["Dana Okafor", 47], ["Kai Tanaka", 22], ["Sami Rivera", 17]]}, "search": {"top": [["leo.hart", 33], ["tinykitchen.co", 6], ["deadpan.dog", 1]], "total": 40}, "comments": {"total": 189, "top": [["mira.sol", 74], ["leo.hart", 51], ["dana.okf", 19], ["catsofthecloud", 16], ["tinykitchen.co", 11]]}, "emoji": {"top": [["😂", 2566], ["😭", 1282], ["🔥", 817], ["❤️", 797], ["💀", 721]], "total": 6645}, "follows": {"following": 87, "followers": 64}, "posted": {"reels": 9, "stories": 57, "posts": 6}, "small": {"polls": 64, "questions": 0, "quizzes": 0, "sliders": 0, "not_interested": 0}, "adguess": ["Coffee enthusiasts", "Frequent travelers", "People who recently moved", "Friends of people with birthdays this month", "Early technology adopters"], "laughs": {"total": 1494, "fav": "lol", "fav_n": 512, "longest": 6, "longest_txt": "lmaooo"}, "words": {"top": [["lol", 512], ["stop", 506], ["lmaooo", 498], ["wait", 498], ["dog", 496]]}, "months": {"counts": [1404, 1270, 1440, 1430, 1341, 1125, 1872, 1834, 1212, 1296, 1376, 334], "peak": 6, "total": 15934}, "night": {"pct": 14, "weekday": "Sunday"}, "themes": {"top": [["Food", 2395], ["Cats", 1960], ["Travel", 1385], ["Gym", 1131], ["#aesthetic", 1091], ["#animals", 1006], ["#pets", 954], ["Dogs", 907], ["#vlog", 738]], "total": 9796}, "memes": {"top": [["Skibidi", 311, "mainstream"], ["6-7", 300, "mainstream"], ["Aura farming", 276, "mainstream"]], "total": 887, "kinds": 3, "taste": [["mainstream", 100]], "quotes": []}, "persona": {"title": "The Hungry Cat Video Connoisseur", "blurb": "Animals are your emotional support content.", "traits": ["38% animals", "37% food", "25% memes", "14% after midnight", "2,123 reels sent"]}, "cards": ["cover", "ch_reels", "watched", "daily", "binge", "clock", "fyp", "themes", "memes", "eras", "creators", "pr", "dealer", "supplier", "funniest", "mutual", "streak", "hits", "seen", "group", "saved", "bigday", "ch_people", "chats", "fastest", "double", "starter", "late", "laughs", "words", "emoji", "crush", "stories", "fans", "mystories", "search", "comments", "small", "adguess", "follows", "ch_year", "months", "night", "posted", "persona", "summary"]};</script>
+<script>window.DEMO = {"user": "your.username", "name": "You", "year": 2026, "mystories": {"n": 57, "reach": 177, "best": 254, "best_date": "Jun 21", "back": 363, "exit": 1953, "visits": 140}, "through": "Dec 9", "days": 343, "watch": {"mode": "liked", "count": 2051, "per_day": 6, "hours": 11, "every_min": 160, "top": [["san_inori", 638], ["mira.sol", 554], ["leo.hart", 207], ["tinykitchen.co", 185], ["catsofthecloud", 145]]}, "views": {"count": 7076, "span_days": 31, "from": "Nov 9", "to": "Dec 9", "per_day": 228, "minutes": 46, "top": [["san_inori", 1341], ["tinykitchen.co", 1135], ["catsofthecloud", 1053], ["memes.unfiltered", 830], ["slowtravelguy", 674]], "ratio": 23.5, "est": 80000, "est_low": 56000, "est_high": 99000, "basis": "likes", "est_per_day": 232, "est_minutes": 46}, "binge": {"minutes": 113, "date": "Nov 21", "weekday": "Saturday", "start": "23:30", "end": "01:24", "reels": 232}, "clock": {"hours": [259, 210, 97, 44, 30, 40, 43, 47, 91, 113, 107, 158, 161, 129, 169, 130, 216, 245, 268, 321, 343, 367, 387, 354], "peak": 22, "night_pct": 15, "source": "activity"}, "fyp": {"basis": "liked", "n": 1069, "of": 2051, "top": [["Travel & aesthetic", 60, "travel"], ["Food", 17, "food"], ["Animals", 14, "animals"], ["Memes & brainrot", 9, "memes"]], "now": [["Travel & aesthetic", 33, "travel"], ["Memes & brainrot", 20, "memes"], ["Animals", 18, "animals"]]}, "eras": [{"range": "Jan–Mar", "cat": "animals", "label": "Animals", "pct": 16, "q_end": 0}, {"range": "Apr–Jun", "cat": "travel", "label": "Travel & aesthetic", "pct": 66, "q_end": 1}, {"range": "Jul–Sep", "cat": "food", "label": "Food", "pct": 21, "q_end": 2}, {"range": "Oct–Dec", "cat": "animals", "label": "Animals", "pct": 17, "q_end": 3}], "sent": {"total": 2278, "per_day": 6.6, "top": [["Abai Sansyzbai", 1348], ["Leo Hart", 398], ["Dana Okafor", 195], ["Sami Rivera", 111], ["Kai Tanaka", 58]], "days_active": 334, "top_day": {"date": "Aug 15", "weekday": "Saturday", "month": "Aug", "day": 15, "count": 127}}, "hits": {"pct": 99, "reacted_pct": 54, "laughs": 818, "best": ["Abai Sansyzbai", 504]}, "seen": {"count": 13, "pct": 1, "top": [["Noor Haddad", 7], ["Sami Rivera", 3], ["Dana Okafor", 1], ["Kai Tanaka", 1]]}, "pr": {"top": [["san_inori", 419], ["tinykitchen.co", 374], ["catsofthecloud", 314], ["memes.unfiltered", 278], ["slowtravelguy", 222]]}, "group": {"name": "Brunch Club 🥞", "count": 148, "pct": 6}, "received": {"total": 2091, "top": [["Abai Sansyzbai", 701], ["Leo Hart", 603], ["Dana Okafor", 283], ["Sami Rivera", 255], ["Kai Tanaka", 173]]}, "funniest": {"top": [["Abai Sansyzbai", 180], ["Leo Hart", 146], ["Sami Rivera", 80], ["Dana Okafor", 67], ["Kai Tanaka", 40]], "total": 528}, "mutual": {"name": "Kai Tanaka", "sent": 58, "received": 173}, "streak": {"name": "Abai Sansyzbai", "days": 23, "from": "Apr 17", "to": "May 9"}, "saved": {"total": 204, "reels": 144}, "likes": {"total": 3385, "basis": "posts", "pool": 1334, "top": [["san_inori", 390], ["mira.sol", 350], ["leo.hart", 152], ["tinykitchen.co", 115], ["catsofthecloud", 114]]}, "chat": {"top": [["Abai Sansyzbai", 11441, 5644, 5797], ["Leo Hart", 4516, 2027, 2489], ["Dana Okafor", 2948, 1451, 1497], ["Sami Rivera", 1827, 837, 990], ["Noor Haddad", 1041, 496, 545]], "sent": 12692, "fastest": [["Abai Sansyzbai", 34.7], ["Leo Hart", 73], ["Dana Okafor", 97.8], ["Sami Rivera", 144.5], ["Noor Haddad", 179.9]], "slowest": ["Kai Tanaka", 181], "my_reply": 86.3}, "double": {"count": 14, "name": "Leo Hart", "date": "Feb 8"}, "starter": {"pct": 47, "name": "Abai Sansyzbai", "name_pct": 54, "count": 1363}, "late": {"top": [["Abai Sansyzbai", 790], ["Leo Hart", 283], ["Brunch Club 🥞", 253], ["Dana Okafor", 227], ["Sami Rivera", 127]], "total": 1807}, "stories": {"total": 369, "top": [["mira.sol", 105], ["san_inori", 100], ["leo.hart", 85], ["dana.okf", 38], ["noor.h", 23]]}, "fans": {"total": 257, "people": 6, "top": [["Abai Sansyzbai", 93], ["Leo Hart", 69], ["Dana Okafor", 39], ["Noor Haddad", 20], ["Sami Rivera", 20]]}, "search": {"top": [["leo.hart", 27], ["tinykitchen.co", 11], ["deadpan.dog", 2]], "total": 40}, "comments": {"total": 163, "top": [["mira.sol", 56], ["san_inori", 35], ["leo.hart", 28], ["catsofthecloud", 13], ["dana.okf", 12]]}, "emoji": {"top": [["😂", 2655], ["😭", 1425], ["🔥", 845], ["❤️", 807], ["💀", 783]], "total": 7009}, "follows": {"following": 87, "followers": 64}, "posted": {"reels": 9, "stories": 57, "posts": 6}, "small": {"polls": 64, "questions": 0, "quizzes": 0, "sliders": 0, "not_interested": 0}, "adguess": ["Coffee enthusiasts", "Frequent travelers", "People who recently moved", "Friends of people with birthdays this month", "Early technology adopters"], "laughs": {"total": 1581, "fav": "lol", "fav_n": 546, "longest": 6, "longest_txt": "lmaooo"}, "words": {"top": [["stop", 587], ["lol", 546], ["lmaooo", 541], ["dog", 540], ["call", 540]]}, "months": {"counts": [1358, 1277, 1469, 1448, 1305, 1540, 2053, 2147, 1179, 1408, 1306, 323], "peak": 7, "total": 16813}, "night": {"pct": 14, "weekday": "Saturday"}, "themes": {"top": [["#vlog", 2770], ["#aesthetic", 1922], ["Food", 1839], ["Cats", 1636], ["Travel", 1127], ["Gym", 913], ["#pets", 829], ["#animals", 807], ["Dogs", 714]], "total": 9927}, "memes": {"top": [["6-7", 228, "mainstream"], ["Skibidi", 222, "mainstream"], ["Aura farming", 216, "mainstream"]], "total": 666, "kinds": 3, "taste": [["mainstream", 100]], "quotes": []}, "persona": {"title": "The Hungry Window-Seat Dreamer", "blurb": "Your passport is mostly a mood board.", "traits": ["60% travel", "17% food", "14% animals", "14% after midnight", "2,278 reels sent"]}, "cards": ["cover", "ch_reels", "watched", "daily", "binge", "clock", "fyp", "themes", "memes", "eras", "creators", "pr", "dealer", "supplier", "funniest", "mutual", "streak", "hits", "seen", "group", "saved", "bigday", "ch_people", "chats", "fastest", "double", "starter", "late", "laughs", "words", "emoji", "crush", "stories", "fans", "mystories", "search", "comments", "small", "adguess", "follows", "ch_year", "months", "night", "posted", "persona", "summary"]};</script>
 <script>/* Scrolled — Instagram export analyzer. Pure JavaScript, no DOM: runs in the browser and in jsc.
  *
  *   const S = analyzeExport(files, {year})
@@ -1963,9 +1967,36 @@ async function readExport(list, onStep) {
 
 /* --------------------------------------------------------------- the app */
 const hash = new URLSearchParams(location.hash.slice(1));
+
+/* -------------------------------------------- anonymous usage counters
+   Just "+1" on a few named totals. No cookies, no IDs, nothing about the person or their export.
+   "once" totals are deduplicated with a flag kept in this browser's localStorage (never sent anywhere).
+   Only the live https site counts; local copies and files with data baked in never do. */
+const COUNTER = 'https://abacus.jasoncameron.dev', COUNTER_NS = 'aimabai-scrolled';
+const canCount = location.protocol === 'https:' && !window.W;
+function count(key, once) {
+  if (!canCount) return;
+  try { if (once) { const k = 'scrolled-counted-' + key; if (localStorage.getItem(k)) return; localStorage.setItem(k, '1'); } } catch (e) { /* private mode */ }
+  fetch(`${COUNTER}/hit/${COUNTER_NS}/${key}`, {mode: 'cors', keepalive: true}).catch(() => {});
+}
+async function statsPage() {
+  const rows = [['people', 'People who made their recap'], ['recaps', 'Recaps made'], ['visitors', 'Unique visitors'],
+    ['visits', 'Page visits'], ['demos', 'Demos opened'], ['saves', 'Images saved']];
+  document.body.className = 'land';
+  document.body.innerHTML = `<main class="lmain" style="--c1:#D9FF6B;--c2:#5CFFB0;--c3:#49E6FF"><div class="brand"><i></i>Scrolled · stats</div>
+    <h1 style="font-size:clamp(40px,6vw,72px)">How many people<br><span class="grad">scrolled.</span></h1>
+    <div class="stats">${rows.map(([k, l]) => `<div><b id="st-${k}">…</b><span>${l}</span></div>`).join('')}</div>
+    <p class="fine">Anonymous totals since the counter went live. Counted once per browser where it says “people” or “unique”.</p></main>`;
+  await Promise.all(rows.map(async ([k]) => {
+    let v = '–';
+    try { const r = await fetch(`${COUNTER}/get/${COUNTER_NS}/${k}`); v = r.ok ? ((await r.json()).value || 0) : (r.status === 404 ? 0 : '–'); } catch (e) { /* offline */ }
+    document.getElementById('st-' + k).textContent = typeof v === 'number' ? fmt(v) : v;
+  }));
+}
 const $ = s => document.querySelector(s);
 
 function landing() {
+  count('visits'); count('visitors', true);
   document.body.className = 'land';
   const spec = SPECTRA[1];
   const bg = terrain(hashStr('landing'), {x: .62, y: .55, s: 1.5}, spec, false).replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ');
@@ -1999,7 +2030,7 @@ function landing() {
         <p>⏱ <b>In a hurry?</b> Choose <b>Last 3 months</b> instead of a year: a smaller file that’s usually ready sooner. You’ll get fewer yearly stats.</p>
       </div>
     </details>
-    <p class="fine">🔒 Your files are read only by this page, on your device: no server, no uploads, no tracking. Some numbers are estimates and say so. Not affiliated with Instagram or Meta.</p>
+    <p class="fine">🔒 Your files are read only by this page, on your device: no server, no uploads, no cookies. The only thing counted is anonymous totals (visits, recaps made), never anything about you or your data. Some numbers are estimates and say so. Not affiliated with Instagram or Meta.</p>
   </main>
   <div class="busy" id="busy" hidden><div class="bbox"><div class="spin"></div><p id="bmsg">Reading…</p><div class="bbar"><i id="bfill"></i></div></div></div>`;
 
@@ -2021,6 +2052,7 @@ function landing() {
       const S = analyzeExport(files, {});
       files.clear();
       $('#busy').hidden = true;
+      count('recaps'); count('people', true);
       prepare(S);
       viewer();
     } catch (e) {
@@ -2039,7 +2071,7 @@ function landing() {
   drop.addEventListener('dragleave', () => drop.classList.remove('over'));
   drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); go([...e.dataTransfer.files]); });
   drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') $('#file').click(); });
-  $('#demo').onclick = () => { if (window.DEMO) { prepare(window.DEMO); viewer(); } };
+  $('#demo').onclick = () => { if (window.DEMO) { count('demos'); prepare(window.DEMO); viewer(); } };
   if (!window.DEMO) $('#demo').hidden = true;
 }
 
@@ -2088,6 +2120,7 @@ function viewer() {
     toast('Making your image…', 20000);
     try {
       const blob = await cardPNG(cur), name = `scrolled-${pad(cur + 1)}-${built[cur].id}.png`;
+      count('saves');
       const file = new File([blob], name, {type: 'image/png'});
       if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({files: [file]})) {
         $('#toast').hidden = true;
@@ -2109,6 +2142,7 @@ function viewer() {
         out.push({name: `scrolled-${pad(i + 1)}-${built[i].id}.png`, data: new Uint8Array(await (await cardPNG(i)).arrayBuffer())});
       }
       download(makeZip(out), `scrolled-${W.year}.zip`);
+      count('saves');
       toast('Downloaded ✓');
     } catch (e) { toast('This browser won’t let us save images. Take screenshots instead (pause first).', 6000); }
     busyNow = false;
@@ -2165,6 +2199,8 @@ if (W && hash.has('export')) {                   // one card, final frame (local
   document.body.className = 'export';
   const url = URL.createObjectURL(new Blob([cardSVG(+hash.get('svgtest') || 0)], {type: 'image/svg+xml;charset=utf-8'}));
   document.body.innerHTML = `<img src="${url}" width="1080" height="1920" style="display:block">`;
+} else if (!W && hash.has('stats')) {
+  statsPage();
 } else if (W) {
   ready.then(() => { prepare(W); viewer(); });
 } else {
