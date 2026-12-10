@@ -205,6 +205,10 @@ body.land{overflow:auto;height:auto;min-height:100%;background:#050507;color:#F4
 .how{margin-top:36px;border-top:1px solid rgba(244,241,234,.15);padding-top:22px}
 .how summary{cursor:pointer;font-weight:700;font-size:19px}
 .how ol{margin:16px 0 0 22px;display:grid;gap:10px;font-size:16px;line-height:1.5;color:rgba(244,241,234,.86)}
+.how .golink{margin-top:18px;text-decoration:none}
+.how .warn{color:#FF8FB0;font-weight:700}
+.tips{margin-top:18px;display:grid;gap:10px}
+.tips p{font-size:15px;line-height:1.5;color:rgba(244,241,234,.78);background:rgba(255,255,255,.05);border:1px solid rgba(244,241,234,.12);border-radius:14px;padding:12px 14px}
 .fine{margin-top:30px;font-size:14px;line-height:1.6;color:rgba(244,241,234,.56)}
 .busy{position:fixed;inset:0;z-index:10;background:rgba(5,5,7,.84);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center}
 [hidden]{display:none!important}
@@ -1982,15 +1986,18 @@ function landing() {
     </div>
     <div class="err" id="err" hidden></div>
     <details class="how" open>
-      <summary>How to get your Instagram data</summary>
+      <summary>Don’t have your data yet? It takes 1 minute to ask for it</summary>
+      <a class="btn g golink" href="https://accountscenter.instagram.com/info_and_permissions/dyi/" target="_blank" rel="noopener">Open Instagram’s export page ↗</a>
       <ol>
-        <li>In Instagram, open your profile → <b>☰</b> menu → <b>Accounts Center</b>.</li>
-        <li><b>Your information and permissions</b> → <b>Export your information</b> → <b>Create export</b>.</li>
-        <li>Pick your Instagram account → <b>Export to device</b>.</li>
-        <li>Leave <b>all information</b> ticked. Set <b>Date range</b> to <b>Last year</b>, <b>Format</b> to <b>JSON</b> (important), <b>Media quality</b> to <b>Low</b>.</li>
-        <li>Tap <b>Start export</b>. Instagram notifies you when it’s ready (minutes to a day).</li>
-        <li>Download the .zip and drop it here. On a phone, pick it from Files.</li>
+        <li>Tap <b>Create export</b> → your account → <b>Export to device</b>.</li>
+        <li>Set <b>Format: JSON</b> <span class="warn">(not HTML)</span>, <b>Date range: Last year</b>, <b>Media quality: Low</b>. Leave everything else as it is.</li>
+        <li>Tap <b>Start export</b>. Instagram notifies you when the file is ready, usually within a few hours.</li>
+        <li>Download the .zip and drop it here.</li>
       </ol>
+      <div class="tips">
+        <p>📱 <b>No computer needed.</b> On your phone, save the .zip to Files when it’s ready, open this page and tap the box above to pick it.</p>
+        <p>⏱ <b>In a hurry?</b> Choose <b>Last 3 months</b> instead of a year: a smaller file that’s usually ready sooner. You’ll get fewer yearly stats.</p>
+      </div>
     </details>
     <p class="fine">🔒 Your files are read only by this page, on your device: no server, no uploads, no tracking. Some numbers are estimates and say so. Not affiliated with Instagram or Meta.</p>
   </main>
