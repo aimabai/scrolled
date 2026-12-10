@@ -1848,20 +1848,195 @@ function cardSVG(i) {
     `<div xmlns="http://www.w3.org/1999/xhtml" style="position:relative;width:1080px;height:1920px;overflow:hidden"><style><![CDATA[${cardStyles()}]]></style>${xml}</div></foreignObject></svg>`;
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+/* Browsers won't let a page read back pixels of HTML drawn through SVG (Safari and Chrome call it "insecure"),
+   so instead we lay the card out off-screen and repaint it onto a canvas ourselves: backgrounds, gradients,
+   borders, text (gradient text too) and the SVG pieces as plain SVG images, which browsers do allow. */
+const loadImg = src => new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('img')); im.src = src; });
+const svgURL = xml => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(xml);
+let monoFace = null;
+const svgFontCSS = () => { if (monoFace == null) { const m = cardStyles().match(/@font-face\{font-family:"Mono";[^}]*\}/); monoFace = m ? m[0] : ''; } return monoFace; };
+function splitTop(s) {
+  const out = []; let depth = 0, cur = '';
+  for (const ch of s) { if (ch === '(') depth++; if (ch === ')') depth--; if (ch === ',' && depth === 0) { out.push(cur.trim()); cur = ''; } else cur += ch; }
+  if (cur.trim()) out.push(cur.trim());
+  return out;
+}
+const isColor = p => /^(rgba?\(|#|transparent\b|[a-z]+\s*$|[a-z]+\s+[\d.]+(%|px))/i.test(p) && !/^(circle|ellipse|at|to|closest|farthest)\b/i.test(p);
+function stopsOf(parts, len) {
+  const st = parts.map(p => { const m = p.match(/^(.*\)|#[0-9a-f]+|[a-z]+)\s+(-?[\d.]+)(%|px)$/i); return m ? [m[3] === 'px' ? parseFloat(m[2]) / len : parseFloat(m[2]) / 100, m[1]] : [null, p]; });
+  st.forEach((s, i) => { if (s[0] == null) s[0] = i === 0 ? 0 : i === st.length - 1 ? 1 : st[i - 1][0]; });
+  return st.map(([o, c]) => [Math.max(0, Math.min(1, o)), c]);
+}
+const lenOf = (v, total) => /%$/.test(v) ? parseFloat(v) / 100 * total : parseFloat(v);
+async function paintLayer(ctx, layer, x, y, w, h) {
+  let m = layer.match(/^url\("?(.*?)"?\)$/s);
+  if (m) {                                       // Safari won't tile an SVG directly, so copy it into a small canvas first
+    const im = await loadImg(m[1]), t = document.createElement('canvas');
+    t.width = im.naturalWidth || im.width || 320; t.height = im.naturalHeight || im.height || 320;
+    t.getContext('2d').drawImage(im, 0, 0, t.width, t.height);
+    ctx.fillStyle = ctx.createPattern(t, 'repeat'); ctx.save(); ctx.translate(x, y); ctx.fillRect(0, 0, w, h); ctx.restore(); return;
+  }
+  m = layer.match(/^(linear|radial)-gradient\((.*)\)$/s);
+  if (!m) return;
+  const parts = splitTop(m[2]);
+  if (m[1] === 'linear') {
+    let ang = 180;
+    if (/^-?[\d.]+deg$/.test(parts[0])) ang = parseFloat(parts.shift());
+    else if (/^to /.test(parts[0])) ang = {'to top': 0, 'to right': 90, 'to bottom': 180, 'to left': 270}[parts.shift()] ?? 180;
+    const t = ang * Math.PI / 180, L = Math.abs(w * Math.sin(t)) + Math.abs(h * Math.cos(t));
+    const cx = x + w / 2, cy = y + h / 2, dx = Math.sin(t) * L / 2, dy = -Math.cos(t) * L / 2;
+    const g = ctx.createLinearGradient(cx - dx, cy - dy, cx + dx, cy + dy);
+    for (const [o, c] of stopsOf(parts, L)) g.addColorStop(o, c);
+    ctx.fillStyle = g; ctx.fillRect(x, y, w, h);
+    return;
+  }
+  let desc = isColor(parts[0]) ? '' : parts.shift(), px = .5 * w, py = .5 * h, rx = null, ry = null;
+  const at = desc.match(/at\s+(\S+)\s+(\S+)/);
+  if (at) { px = lenOf(at[1], w); py = lenOf(at[2], h); desc = desc.slice(0, at.index).trim(); }
+  const sz = desc.replace(/circle|ellipse/, '').trim().split(/\s+/).filter(Boolean);
+  const far = Math.hypot(Math.max(px, w - px), Math.max(py, h - py));
+  if (sz.length >= 2) { rx = lenOf(sz[0], w); ry = lenOf(sz[1], h); }
+  else if (sz.length === 1) { rx = ry = lenOf(sz[0], w); }
+  else if (/circle/.test(desc)) { rx = ry = far; }
+  else { rx = Math.max(px, w - px) * Math.SQRT2; ry = Math.max(py, h - py) * Math.SQRT2; }
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.translate(x + px, y + py); ctx.scale(1, ry / rx);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx);
+  for (const [o, c] of stopsOf(parts, rx)) g.addColorStop(o, c);
+  ctx.fillStyle = g; ctx.fillRect(-x - px - 10, (-y - py - 10) * rx / ry, w + 20 + Math.abs(x) * 2, (h + 20 + Math.abs(y) * 2) * rx / ry);
+  ctx.restore();
+}
+function roundRect(ctx, x, y, w, h, r) {
+  r = Math.max(0, Math.min(r, w / 2, h / 2));
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+const wdthOf = cs => { const m = /"wdth"\s+([\d.]+)/.exec(cs.fontVariationSettings || ''); return m ? +m[1] : 100; };
+function textLines(node) {
+  const text = node.nodeValue, range = document.createRange(), lines = [];
+  for (const m of text.matchAll(/\S+/g)) {
+    range.setStart(node, m.index); range.setEnd(node, m.index + m[0].length);
+    const r = range.getClientRects()[0];
+    if (!r || !r.width) continue;
+    let l = lines.find(l => Math.abs(l.top - r.top) < r.height * .5);
+    if (!l) lines.push({top: r.top, height: r.height, left: r.left, right: r.right, start: m.index, end: m.index + m[0].length});
+    else { l.left = Math.min(l.left, r.left); l.right = Math.max(l.right, r.right); l.start = Math.min(l.start, m.index); l.end = Math.max(l.end, m.index + m[0].length); }
+  }
+  return lines;
+}
+function drawText(ctx, node, cs, base, fill, box) {
+  const lines = textLines(node);
+  if (!lines.length) return;
+  ctx.save();
+  ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  if ('letterSpacing' in ctx && cs.letterSpacing !== 'normal') ctx.letterSpacing = cs.letterSpacing;
+  ctx.textBaseline = 'alphabetic';
+  const stroke = parseFloat(cs.webkitTextStrokeWidth || 0);
+  if (fill) ctx.fillStyle = fill;
+  const sh = (cs.textShadow || 'none') !== 'none' ? cs.textShadow.match(/(rgba?\([^)]*\)|#\w+)\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+([\d.]+)px/) : null;
+  if (sh && fill !== '#000') { ctx.shadowColor = sh[1]; ctx.shadowOffsetX = +sh[2]; ctx.shadowOffsetY = +sh[3]; ctx.shadowBlur = +sh[4]; }
+  for (const l of lines) {
+    let s = node.nodeValue.slice(l.start, l.end);
+    if (cs.textTransform === 'uppercase') s = s.toUpperCase();
+    const met = ctx.measureText(s);
+    const asc = met.fontBoundingBoxAscent || met.actualBoundingBoxAscent || parseFloat(cs.fontSize) * .8;
+    let domW = l.right - l.left, sx = met.width > 0 ? domW / met.width : 1;
+    if (box && l.right > box.right + 1) {                     // ellipsis in a clipped box
+      const avail = box.right - l.left, ell = ctx.measureText('…').width * sx;
+      while (s.length > 1 && ctx.measureText(s).width * sx + ell > avail) s = s.slice(0, -1);
+      s = s.trimEnd() + '…';
+    }
+    ctx.save();
+    ctx.translate(l.left - base.left, l.top - base.top + asc);
+    ctx.scale(Math.min(1.3, Math.max(.6, sx)), 1);
+    if (stroke) { ctx.lineWidth = stroke / Math.min(1.3, Math.max(.6, sx)); ctx.strokeStyle = cs.webkitTextStrokeColor; ctx.strokeText(s, 0, 0); }
+    if (!stroke || !/rgba\(.*,\s*0\)/.test(cs.color)) ctx.fillText(s, 0, 0);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+async function paintEl(ctx, el, base) {
+  const cs = getComputedStyle(el);
+  if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity === 0) return;
+  const r = el.getBoundingClientRect(), x = r.left - base.left, y = r.top - base.top, w = r.width, h = r.height;
+  ctx.save();
+  ctx.globalAlpha *= +cs.opacity;
+  if (cs.mixBlendMode && cs.mixBlendMode !== 'normal') ctx.globalCompositeOperation = cs.mixBlendMode;
+  if (el instanceof SVGSVGElement) {                           // plain SVG (no HTML inside) is fine to export
+    const clone = el.cloneNode(true), vw = parseFloat(el.getAttribute('width')) || el.clientWidth || w, vh = parseFloat(el.getAttribute('height')) || el.clientHeight || h;
+    clone.setAttribute('width', vw); clone.setAttribute('height', vh); clone.removeAttribute('style'); clone.removeAttribute('class');
+    if (clone.querySelector('text')) clone.insertAdjacentHTML('afterbegin', `<style>${svgFontCSS()}</style>`);
+    const im = await loadImg(svgURL(new XMLSerializer().serializeToString(clone)));
+    const mt = cs.transform && cs.transform !== 'none' ? new DOMMatrix(cs.transform) : null;
+    ctx.translate(x + w / 2, y + h / 2);
+    if (mt) ctx.transform(mt.a, mt.b, mt.c, mt.d, 0, 0);
+    ctx.drawImage(im, -vw / 2, -vh / 2, vw, vh);
+    ctx.restore();
+    return;
+  }
+  const rad = parseFloat(cs.borderTopLeftRadius) || 0;
+  const clipText = /text/.test(cs.webkitBackgroundClip || cs.backgroundClip || '');
+  if (!clipText && w && h) {
+    ctx.save(); roundRect(ctx, x, y, w, h, rad); ctx.clip();
+    if (cs.backgroundColor && !/rgba\(.*,\s*0\)$/.test(cs.backgroundColor)) { ctx.fillStyle = cs.backgroundColor; ctx.fillRect(x, y, w, h); }
+    if (cs.backgroundImage && cs.backgroundImage !== 'none') for (const layer of splitTop(cs.backgroundImage).reverse()) await paintLayer(ctx, layer, x, y, w, h);
+    ctx.restore();
+  }
+  const bw = ['Top', 'Right', 'Bottom', 'Left'].map(s => parseFloat(cs['border' + s + 'Width']) || 0);
+  if (bw.some(Boolean)) {
+    if (bw.every(b => b === bw[0]) && rad) { ctx.lineWidth = bw[0]; ctx.strokeStyle = cs.borderTopColor; roundRect(ctx, x + bw[0] / 2, y + bw[0] / 2, w - bw[0], h - bw[0], rad); ctx.stroke(); }
+    else {
+      const side = (b, c, rx, ry, rw, rh) => { if (b) { ctx.fillStyle = c; ctx.fillRect(rx, ry, rw, rh); } };
+      side(bw[0], cs.borderTopColor, x, y, w, bw[0]); side(bw[2], cs.borderBottomColor, x, y + h - bw[2], w, bw[2]);
+      side(bw[3], cs.borderLeftColor, x, y, bw[3], h); side(bw[1], cs.borderRightColor, x + w - bw[1], y, bw[1], h);
+    }
+  }
+  if (el.classList.contains('quote')) {                        // its gradient outline is a ::before
+    const g = ctx.createLinearGradient(x, y, x + w, y + h), c = el.closest('.card').style;
+    g.addColorStop(0, c.getPropertyValue('--c1')); g.addColorStop(.5, c.getPropertyValue('--c2')); g.addColorStop(1, c.getPropertyValue('--c3'));
+    ctx.lineWidth = 3; ctx.strokeStyle = g; roundRect(ctx, x + 1.5, y + 1.5, w - 3, h - 3, rad); ctx.stroke();
+  }
+  if (el.classList.contains('era') && el.nextElementSibling && el.nextElementSibling.classList.contains('era')) {   // timeline line (::after)
+    ctx.fillStyle = getComputedStyle(el.closest('.card')).getPropertyValue('--line') || 'rgba(244,241,234,.16)';
+    ctx.fillRect(x + 20, y + 56, 4, h - 60);
+  }
+  const clipBox = cs.overflow === 'hidden' && el.parentElement && !el.classList.contains('card') ? r : null;
+  if (clipBox) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); }
+  if (clipText) {                                              // gradient-filled text: draw the text, then colour it in
+    const pad = 60, off = document.createElement('canvas');
+    off.width = Math.ceil(w + pad * 2); off.height = Math.ceil(h + pad * 2);
+    const o = off.getContext('2d'), ob = {left: r.left - pad, top: r.top - pad};
+    const walk = n => { for (const ch of n.childNodes) { if (ch.nodeType === 3) drawText(o, ch, getComputedStyle(ch.parentElement), ob, '#000'); else if (ch.nodeType === 1) walk(ch); } };
+    walk(el);
+    o.globalCompositeOperation = 'source-in';
+    for (const layer of splitTop(cs.backgroundImage).reverse()) await paintLayer(o, layer, pad, pad, w, h);
+    ctx.drawImage(off, x - pad, y - pad);
+  } else {
+    for (const ch of el.childNodes) {
+      if (ch.nodeType === 3) { if (ch.nodeValue.trim()) drawText(ctx, ch, cs, base, cs.color, cs.textOverflow === 'ellipsis' ? r : null); }
+      else if (ch.nodeType === 1) await paintEl(ctx, ch, base);
+    }
+  }
+  if (clipBox) ctx.restore();
+  ctx.restore();
+}
 async function cardPNG(i) {
-  const url = URL.createObjectURL(new Blob([cardSVG(i)], {type: 'image/svg+xml;charset=utf-8'}));
+  const holder = document.createElement('div');
+  holder.style.cssText = 'position:fixed;left:-30000px;top:0;width:1080px;height:1920px;overflow:hidden;pointer-events:none';
+  holder.innerHTML = cardHTML(i);
+  document.body.appendChild(holder);
   try {
-    const img = new Image();
-    await new Promise((res, rej) => { img.onload = res; img.onerror = () => rej(new Error('render')); img.src = url; });
+    fitAll(holder);
+    for (const el of holder.querySelectorAll('*')) if (!(el instanceof SVGElement) && getComputedStyle(el).transform !== 'none') el.style.transform = 'none';
+    if (document.fonts) await document.fonts.ready;
+    const root = holder.firstElementChild, base = root.getBoundingClientRect();
     const c = document.createElement('canvas');
     c.width = 1080; c.height = 1920;
     const ctx = c.getContext('2d');
-    ctx.drawImage(img, 0, 0);
-    await sleep(250);                                   // embedded fonts can land a beat after onload
-    ctx.clearRect(0, 0, 1080, 1920);
-    ctx.drawImage(img, 0, 0);
+    await paintEl(ctx, root, base);
     return await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/png'));
-  } finally { URL.revokeObjectURL(url); }
+  } finally { holder.remove(); }
 }
 
 /* minimal store-only zip writer for "download all" */
@@ -2199,6 +2374,18 @@ if (W && hash.has('export')) {                   // one card, final frame (local
   document.body.className = 'export';
   const url = URL.createObjectURL(new Blob([cardSVG(+hash.get('svgtest') || 0)], {type: 'image/svg+xml;charset=utf-8'}));
   document.body.innerHTML = `<img src="${url}" width="1080" height="1920" style="display:block">`;
+} else if (location.hostname === 'localhost' && hash.has('pngtest') && window.DEMO) {   // local-only: check "Save image" in real browsers
+  prepare(window.DEMO);
+  document.body.className = 'land';
+  document.body.innerHTML = '<p style="padding:40px;font:20px system-ui;color:#fff">Testing image saving…</p>';
+  (async () => {
+    const report = m => fetch('/report?m=' + encodeURIComponent(m)).catch(() => {});
+    for (const i of [0, 7, 30]) {
+      try { const b = await cardPNG(i); await fetch('/upload?i=' + i, {method: 'POST', body: b}); await report('ok card ' + i + ' ' + b.size + ' bytes'); }
+      catch (e) { await report('FAIL card ' + i + ' ' + (e && (e.name + ': ' + e.message))); }
+    }
+    await report('done ' + navigator.userAgent);
+  })();
 } else if (!W && hash.has('stats')) {
   statsPage();
 } else if (W) {
